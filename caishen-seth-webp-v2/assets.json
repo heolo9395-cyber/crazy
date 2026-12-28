@@ -1,0 +1,81 @@
+{
+  "gameTitle": "財神賽特 Caishen Seth",
+  "grid": {
+    "cols": 6,
+    "rows": 5
+  },
+  "minMatch": 8,
+  "format": "WEBP",
+  "assets": {
+    "assets/caishen_wild.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 67226
+    },
+    "assets/scatter_cat.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 122624
+    },
+    "assets/ingot.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 65246
+    },
+    "assets/fortune_bag.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 53138
+    },
+    "assets/jade_cabbage.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 73486
+    },
+    "assets/treasure_chest.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 140658
+    },
+    "assets/mult_2x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 45624
+    },
+    "assets/mult_5x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 65010
+    },
+    "assets/mult_10x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 57576
+    },
+    "assets/mult_15x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 67376
+    },
+    "assets/mult_25x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 70570
+    },
+    "assets/mult_50x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 68478
+    },
+    "assets/mult_100x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 61116
+    },
+    "assets/mult_500x.webp": {
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 135994
+    }
+  }
+}
