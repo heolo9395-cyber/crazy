@@ -10,13 +10,16 @@
       --gold-1: #fff2b2;
       --gold-2: #d4af37;
       --gold-3: #8c6b1c;
-      --panel-bg: rgba(16, 13, 22, 0.94);
+      --panel-bg: rgba(14, 11, 18, 0.96);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background: #050407;
+      background:
+        radial-gradient(ellipse at 50% 8%, rgba(116, 72, 22, 0.2), transparent 42%),
+        radial-gradient(ellipse at 50% 100%, rgba(92, 48, 14, 0.12), transparent 45%),
+        #050407;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100dvh;
@@ -31,13 +34,15 @@
       position: relative;
       width: min(100vw, 56.25dvh);
       height: min(100dvh, 177.78vw);
-      background: radial-gradient(circle at 50% 18%, #322112 0%, #0d0a12 62%, #050407 100%);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(212, 175, 55, 0.12);
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(115, 73, 28, 0.42), transparent 42%),
+        linear-gradient(160deg, #17111b 0%, #0c0910 48%, #08070a 100%);
+      border: 1px solid rgba(231, 190, 83, 0.38);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 38px rgba(212, 175, 55, 0.1);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px 10px 14px;
+      padding: 14px 12px 16px;
       overflow: hidden;
     }
 
@@ -64,25 +69,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px;
-      background: linear-gradient(90deg, rgba(212,175,55,0.16), rgba(0,0,0,0.65), rgba(212,175,55,0.16));
-      border: 1px solid rgba(212,175,55,0.45);
-      border-radius: 12px;
+      padding: 9px 12px;
+      background: linear-gradient(110deg, rgba(212,175,55,0.13), rgba(18,14,22,0.88) 45%, rgba(212,175,55,0.1));
+      border: 1px solid rgba(212,175,55,0.38);
+      border-radius: 15px;
+      box-shadow: inset 0 1px rgba(255,255,255,0.06), 0 8px 24px rgba(0,0,0,0.24);
       z-index: 5;
     }
 
     .title {
       font-size: 16px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.8px;
       background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
       -webkit-background-clip: text;
       color: transparent;
+      filter: drop-shadow(0 2px 9px rgba(212,175,55,0.18));
     }
 
     .sound-btn {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(212,175,55,0.5);
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025));
+      border: 1px solid rgba(212,175,55,0.4);
       color: var(--gold-1);
       border-radius: 999px;
       padding: 4px 10px;
@@ -95,7 +102,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 6px 0;
+      margin: 9px 0 11px;
       padding: 0 4px;
       font-size: 12px;
       color: #d6c59c;
@@ -103,12 +110,13 @@
     }
 
     .pill {
-      padding: 3px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(212,175,55,0.12);
-      border: 1px solid rgba(212,175,55,0.4);
+      background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.055));
+      border: 1px solid rgba(212,175,55,0.34);
       font-weight: 700;
       color: var(--gold-1);
+      box-shadow: inset 0 1px rgba(255,255,255,0.04);
     }
 
     .pill.fg-active {
@@ -119,18 +127,22 @@
 
     .reel-frame {
       position: relative;
-      flex: 1;
-      max-height: 58%;
+      flex: 0 1 48%;
+      min-height: 0;
+      max-height: 48%;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      background: linear-gradient(145deg, #1a1421, #0b090e);
-      border: 2.5px solid var(--gold-2);
-      border-radius: 16px;
-      padding: 7px;
+      background:
+        linear-gradient(145deg, rgba(35,27,37,0.98), rgba(10,8,13,0.98));
+      border: 1px solid rgba(230,190,84,0.62);
+      border-radius: 20px;
+      padding: 10px;
       box-shadow:
-        0 0 26px rgba(212,175,55,0.22),
-        inset 0 0 20px rgba(0,0,0,0.92);
+        0 12px 34px rgba(0,0,0,0.48),
+        0 0 24px rgba(212,175,55,0.12),
+        inset 0 0 24px rgba(0,0,0,0.78),
+        inset 0 1px rgba(255,242,178,0.16);
       z-index: 5;
     }
 
@@ -138,37 +150,38 @@
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       grid-template-rows: repeat(5, 1fr);
-      gap: 4px;
+      gap: 6px;
       width: 100%;
       height: 100%;
     }
 
     .cell {
       position: relative;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(212,175,55,0.14);
-      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.055), rgba(255,255,255,0.012));
+      border: 1px solid rgba(212,175,55,0.17);
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: inset 0 1px rgba(255,255,255,0.035);
+      transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
 
     .cell img {
-      width: 92%;
-      height: 92%;
+      width: 84%;
+      height: 84%;
       object-fit: contain;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.75));
+      filter: drop-shadow(0 4px 7px rgba(0,0,0,0.8));
     }
 
     .gem {
-      width: 64%;
-      height: 64%;
+      width: 58%;
+      height: 58%;
       border-radius: 10px;
       transform: rotate(45deg);
-      border: 2.5px solid var(--gold-1);
-      box-shadow: 0 0 10px var(--gem-color), inset 0 0 8px rgba(255,255,255,0.75);
+      border: 2px solid var(--gold-1);
+      box-shadow: 0 0 12px var(--gem-color), inset 0 0 8px rgba(255,255,255,0.75);
       background: radial-gradient(circle at 30% 30%, #fff 0%, var(--gem-color) 46%, #111 100%);
     }
 
@@ -246,21 +259,23 @@
     .log-bar {
       text-align: center;
       font-size: 12px;
-      color: #e6d5ad;
+      color: #c9b98f;
       min-height: 20px;
       margin: 6px 0 4px;
       z-index: 5;
+      letter-spacing: 0.2px;
     }
 
     .hud {
-      background: var(--panel-bg);
-      border: 1px solid rgba(212,175,55,0.45);
-      border-radius: 16px;
-      padding: 10px 12px;
+      background: linear-gradient(145deg, rgba(27,21,31,0.97), var(--panel-bg));
+      border: 1px solid rgba(212,175,55,0.34);
+      border-radius: 19px;
+      padding: 12px 13px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       z-index: 5;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.32), inset 0 1px rgba(255,255,255,0.045);
     }
 
     .hud-stats {
@@ -269,8 +284,14 @@
       text-align: center;
       gap: 6px;
     }
-    .stat-label { font-size: 10px; color: #b5a27a; letter-spacing: 0.8px; }
-    .stat-val { font-size: 15px; font-weight: 800; color: var(--gold-1); margin-top: 2px; }
+    .hud-stats > div {
+      padding: 7px 3px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.025);
+      box-shadow: inset 0 1px rgba(255,255,255,0.035);
+    }
+    .stat-label { font-size: 9px; color: #b5a27a; letter-spacing: 0.9px; }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--gold-1); margin-top: 3px; text-shadow: 0 0 12px rgba(212,175,55,0.16); }
 
     .hud-controls {
       display: flex;
@@ -283,8 +304,8 @@
     .mini-btn {
       width: 34px; height: 34px;
       border-radius: 50%;
-      border: 1px solid var(--gold-2);
-      background: #1f1926;
+      border: 1px solid rgba(212,175,55,0.54);
+      background: linear-gradient(145deg, #28202d, #151119);
       color: var(--gold-1);
       font-size: 18px;
       font-weight: 900;
@@ -301,7 +322,7 @@
       font-weight: 900;
       letter-spacing: 1px;
       cursor: pointer;
-      box-shadow: 0 0 24px rgba(212,175,55,0.6);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.38), 0 0 22px rgba(212,175,55,0.42), inset 0 2px rgba(255,255,255,0.45);
       transition: transform 0.08s ease;
     }
     .spin-btn:active { transform: scale(0.92); }
@@ -310,8 +331,8 @@
     .auto-btn {
       padding: 8px 12px;
       border-radius: 999px;
-      border: 1px solid var(--gold-2);
-      background: #1f1926;
+      border: 1px solid rgba(212,175,55,0.42);
+      background: linear-gradient(145deg, #28202d, #151119);
       color: var(--gold-1);
       font-size: 12px;
       font-weight: 800;
