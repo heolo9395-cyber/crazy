@@ -1883,12 +1883,26 @@
         return clusters;
       }
 
+      // 参考图中的 7x7 Cluster 赔付表：索引 0 = 5 个，索引 10 = 15+ 个。
+      const REFERENCE_PAYS = [
+        [20, 30, 35, 40, 50, 100, 150, 300, 700, 1400, 3000],
+        [15, 20, 25, 30, 40, 80, 120, 250, 600, 1200, 2000],
+        [10, 15, 20, 25, 30, 60, 90, 200, 400, 800, 1200],
+        [8, 10, 15, 20, 25, 40, 60, 100, 200, 400, 800],
+        [6, 8, 10, 15, 20, 30, 50, 70, 160, 300, 600],
+        [5, 6, 8, 10, 15, 25, 40, 60, 120, 240, 500],
+        [4, 5, 6, 8, 10, 20, 30, 50, 100, 200, 400]
+      ];
+
+      function getPayouts(symId) {
+        return REFERENCE_PAYS[symId] || [];
+      }
+
       function calcClusterBaseWin(symId, count, bet) {
-        const sym = SYMBOLS[symId];
-        if (!sym || !sym.pays || sym.pays.length === 0 || count < 5) return 0;
-        const idx = Math.min(count - 5, sym.pays.length - 1);
-        // 普通糖果组合赔付在原始赔率基础上累计提高约 32%。
-        return Number((bet * sym.pays[idx] * 1.32).toFixed(2));
+        const pays = getPayouts(symId);
+        if (pays.length === 0 || count < 5) return 0;
+        const idx = Math.min(count - 5, pays.length - 1);
+        return Number((bet * pays[idx]).toFixed(2));
       }
 
       function countScatters() {
@@ -2312,11 +2326,12 @@
 
             const ladder = document.createElement('div');
             ladder.className = 'pay-ladder';
-            for (let i = sym.pays.length - 1; i >= 0; i--) {
-              const cnt = i === sym.pays.length - 1 ? '15+' : String(i + 5);
-              const val = fmtPayVal(sym.pays[i] * bet * 1.32);
+            const pays = getPayouts(sym.id);
+            for (let i = pays.length - 1; i >= 0; i--) {
+              const cnt = i === pays.length - 1 ? '15+' : String(i + 5);
+              const val = fmtPayVal(pays[i] * bet);
               const line = document.createElement('div');
-              line.className = 'pay-ladder-line' + (i === sym.pays.length - 1 ? ' top' : '');
+              line.className = 'pay-ladder-line' + (i === pays.length - 1 ? ' top' : '');
               line.innerHTML = `<span class="cnt">${cnt}</span><span class="val">${val}</span>`;
               ladder.appendChild(line);
             }
