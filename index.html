@@ -158,12 +158,12 @@
       flex: 1;
     }
     .logo-img {
-      height: 84px;
+      height: 102px;
       width: auto;
-      max-width: 94%;
+      max-width: 98%;
       object-fit: contain;
       filter: drop-shadow(0 5px 12px rgba(14, 4, 34, 0.82));
-      margin: -8px 0 -7px;
+      margin: -12px 0 -9px;
     }
 
     .top-actions {
@@ -1205,6 +1205,7 @@
         isSpinning: false,
         inFreeSpinRound: false,
         freeSpinsLeft: 0,
+        freeSpinRetriggers: 0,
         freeSpinTotalWin: 0,
         spinTumbleWin: 0,
         autoSpinsLeft: 0,
@@ -1260,11 +1261,19 @@
 
       // Weighted symbol generator
       const totalWeight = SYMBOLS.reduce((acc, s) => acc + s.weight, 0);
-      function randomSymbolId(allowScatter = true) {
-        const poolWeight = allowScatter ? totalWeight : totalWeight - SYMBOLS[SCATTER_ID].weight;
+      const FREE_SCATTER_WEIGHT = 0.08;
+      function randomSymbolId(allowScatter = true, scatterWeight = SYMBOLS[SCATTER_ID].weight) {
+        const normalScatterWeight = SYMBOLS[SCATTER_ID].weight;
+        const activeScatterWeight = allowScatter ? Math.max(0, scatterWeight) : 0;
+        const poolWeight = totalWeight - normalScatterWeight + activeScatterWeight;
         let r = Math.random() * poolWeight;
-        for (let i = 0; i < (allowScatter ? SYMBOLS.length : SYMBOLS.length - 1); i++) {
-          r -= SYMBOLS[i].weight;
+        for (let i = 0; i < SYMBOLS.length; i++) {
+          if (i === SCATTER_ID) {
+            if (!allowScatter) continue;
+            r -= activeScatterWeight;
+          } else {
+            r -= SYMBOLS[i].weight;
+          }
           if (r <= 0) return SYMBOLS[i].id;
         }
         return 6;
@@ -1933,6 +1942,7 @@
           state.freeSpinsLeft--;
         } else {
           clearSpots();
+          state.freeSpinRetriggers = 0;
         }
 
         state.isSpinning = true;
@@ -1944,10 +1954,13 @@
         audio.playSpin();
 
         // Drop in a fresh 7x7 grid with staggered column offsets
+        // 第一次加局后，后续免费旋转完全不生成 Scatter，确保不会再出现超过 3 个
+        const freeScatterWeight = isFree && state.freeSpinRetriggers < 1 ? FREE_SCATTER_WEIGHT : 0;
+        const scatterWeight = isFree ? freeScatterWeight : SYMBOLS[SCATTER_ID].weight;
         let scattersPlaced = 0;
         for (let r = 0; r < GRID_SIZE; r++) {
           for (let c = 0; c < GRID_SIZE; c++) {
-            const id = randomSymbolId(forceScatters === 0);
+            const id = randomSymbolId(forceScatters === 0, scatterWeight);
             const dropDist = -(boardPx + (GRID_SIZE - r) * cellPx * 0.55 + c * cellPx * 0.35);
             state.grid[r][c] = createCell(id, dropDist);
           }
@@ -2051,7 +2064,7 @@
             let newIndex = 0;
             for (let r = writeRow; r >= 0; r--) {
               newIndex++;
-              const cell = createCell(randomSymbolId(true), -(writeRow + 1 + newIndex * 0.4) * cellPx);
+              const cell = createCell(randomSymbolId(true, scatterWeight), -(writeRow + 1 + newIndex * 0.4) * cellPx);
               state.grid[r][c] = cell;
             }
           }
@@ -2080,7 +2093,8 @@
 
         // Check Scatter Trigger / Retrigger
         const sc = countScatters();
-        const awardedFS = scatterFreeSpinsAward(sc.count);
+        const canRetrigger = isFree && state.freeSpinRetriggers < 1;
+        const awardedFS = !isFree || canRetrigger ? scatterFreeSpinsAward(sc.count) : 0;
         if (awardedFS > 0) {
           sc.pos.forEach(([r, c]) => state.highlightCells.add(`${r},${c}`));
           audio.playScatter();
@@ -2089,6 +2103,7 @@
           state.highlightCells.clear();
 
           const wasFree = isFree;
+          if (wasFree) state.freeSpinRetriggers++;
           state.freeSpinsLeft += awardedFS;
           if (!wasFree) state.freeSpinTotalWin = 0;
           await showCelebration(
