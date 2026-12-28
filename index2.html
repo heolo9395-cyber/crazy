@@ -208,12 +208,17 @@
     }
 
     .cell img.mult-icon {
+      width: 106%;
+      height: 106%;
+      position: relative;
+      z-index: 3;
       animation: multPulse 1.08s ease-in-out infinite;
       transform-origin: center;
     }
+    .cell.mult-cell { overflow: visible; z-index: 3; }
     @keyframes multPulse {
-      0%, 100% { transform: scale(.94); filter: drop-shadow(0 5px 8px rgba(0,0,0,.82)) saturate(1.08) brightness(1); }
-      50% { transform: scale(1.12); filter: drop-shadow(0 0 10px rgba(255,214,92,.95)) saturate(1.22) brightness(1.16); }
+      0%, 100% { transform: scale(.96); filter: drop-shadow(0 5px 8px rgba(0,0,0,.82)) saturate(1.08) brightness(1); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(255,214,92,.95)) saturate(1.22) brightness(1.16); }
     }
 
     /* Faceted jewel icon: polished cut stone instead of the old rotated square. */
@@ -833,6 +838,7 @@
       board.forEach((item, idx) => {
         const div = document.createElement('div');
         div.className = 'cell';
+        if (item.kind === 'mult') div.classList.add('mult-cell');
         if (stagger) {
           div.classList.add('drop-in');
           const row = Math.floor(idx / COLS);
@@ -928,10 +934,11 @@
       updateHUD(0);
 
       board = Array.from({ length: TOTAL }, () => randomCell());
-      renderBoard();
+      renderBoard({ stagger: true });
       const initialScatterCount = board.filter(c => c.kind === 'sym' && c.key === 'scatter').length;
       if (initialScatterCount === 2) triggerAnticipation();
-      await sleep(280);
+      // Wait for the fifth row to land before evaluating the win state.
+      await sleep(1050);
 
       let spinBaseWin = 0;
       let combo = 0;
