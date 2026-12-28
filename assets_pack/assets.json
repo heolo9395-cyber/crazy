@@ -1,0 +1,160 @@
+{
+  "gameTitle": "財神賽特 Caishen Seth",
+  "grid": {
+    "cols": 6,
+    "rows": 5
+  },
+  "minMatch": 8,
+  "assets": {
+    "caishen_wild.png": {
+      "source": "input_file_2.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "PNG"
+    },
+    "scatter_cat.png": {
+      "source": "input_file_30.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "ingot.png": {
+      "source": "input_file_17.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "fortune_bag.png": {
+      "source": "input_file_20.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "jade_cabbage.png": {
+      "source": "input_file_18.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "treasure_chest.png": {
+      "source": "input_file_16.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "PNG"
+    },
+    "mult_2x.png": {
+      "source": "input_file_26.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "mult_5x.png": {
+      "source": "input_file_27.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "mult_10x.png": {
+      "source": "input_file_28.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "mult_15x.png": {
+      "source": "input_file_29.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "mult_25x.png": {
+      "source": "input_file_22.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "mult_50x.png": {
+      "source": "input_file_23.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "mult_100x.png": {
+      "source": "input_file_24.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "mult_500x.png": {
+      "source": "input_file_25.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "extras/caishen_realistic.png": {
+      "source": "input_file_0.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "PNG"
+    },
+    "extras/ui_concept_16x9.png": {
+      "source": "input_file_1.png",
+      "width": 2720,
+      "height": 1530,
+      "format": "PNG"
+    },
+    "extras/scarab_jade.png": {
+      "source": "input_file_3.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "PNG"
+    },
+    "extras/ankh_scepter.png": {
+      "source": "input_file_4.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "PNG"
+    },
+    "extras/mult_orb_generic.png": {
+      "source": "input_file_6.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "PNG"
+    },
+    "extras/pyramid_temple.png": {
+      "source": "input_file_9.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "extras/dragon_wild_coin.png": {
+      "source": "input_file_10.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "extras/chibi_seth_caishen.png": {
+      "source": "input_file_11.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "extras/horus_eye.png": {
+      "source": "input_file_12.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "extras/fortune_cat_plain.png": {
+      "source": "input_file_19.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    },
+    "extras/mult_sheet_4in1.png": {
+      "source": "input_file_21.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG"
+    }
+  }
+}
