@@ -163,7 +163,7 @@
       max-width: 98%;
       object-fit: contain;
       filter: drop-shadow(0 5px 12px rgba(14, 4, 34, 0.82));
-      margin: -12px 0 -9px;
+      margin: -4px 0 -17px;
     }
 
     .top-actions {
@@ -1030,13 +1030,13 @@
       // 7 regular candy symbols + 1 scatter (index 7)
       // Exact Sugar Rush 7x7 payout multipliers per bet (index 0 = 5 symbols ... index 10 = 15+ symbols)
       const SYMBOLS = [
-        { id: 0, key: 'lollipop',    name: { zh: '粉红棒棒糖' }, weight: 8,  color: '#ff4da6', pays: [1,    1.5,  1.75, 2,    2.5,  5,    7.5,  15,   35,  70, 150] },
-        { id: 1, key: 'heart',       name: { zh: '橙色爱心糖' }, weight: 10, color: '#ff7b00', pays: [0.75, 1,    1.25, 1.5,  2,    4,    6,    12.5, 30,  60, 100] },
-        { id: 2, key: 'bean',        name: { zh: '紫色软糖豆' }, weight: 12, color: '#d54cff', pays: [0.5,  0.75, 1,    1.25, 1.5,  3,    4.5,  10,   20,  40, 60]  },
-        { id: 3, key: 'star',        name: { zh: '绿色星星糖' }, weight: 14, color: '#43d838', pays: [0.4,  0.5,  0.75, 1,    1.25, 2,    3,    5,    10,  20, 40]  },
-        { id: 4, key: 'bear_red',    name: { zh: '红色小熊糖' }, weight: 16, color: '#f42c38', pays: [0.3,  0.4,  0.5,  0.75, 1,    1.5,  2.5,  3.5,  8,   15, 30]  },
-        { id: 5, key: 'bear_purple', name: { zh: '紫色小熊糖' }, weight: 18, color: '#9c3cff', pays: [0.25, 0.3,  0.4,  0.5,  0.75, 1.25, 2,    3,    6,   12, 25]  },
-        { id: 6, key: 'bear_orange', name: { zh: '橙色小熊糖' }, weight: 20, color: '#ff9e1b', pays: [0.2,  0.25, 0.3,  0.4,  0.5,  1,    1.5,  2.5,  5,   10, 20]  },
+        { id: 0, key: 'lollipop',    name: { zh: '粉红棒棒糖' }, weight: 8,  color: '#ff4da6', pays: [1.15, 1.73, 2.01, 2.30, 2.88, 5.75, 8.63, 17.25, 40.25, 80.50, 172.50] },
+        { id: 1, key: 'heart',       name: { zh: '橙色爱心糖' }, weight: 10, color: '#ff7b00', pays: [0.86, 1.15, 1.44, 1.73, 2.30, 4.60, 6.90, 14.38, 34.50, 69.00, 115.00] },
+        { id: 2, key: 'bean',        name: { zh: '紫色软糖豆' }, weight: 12, color: '#d54cff', pays: [0.58, 0.86, 1.15, 1.44, 1.73, 3.45, 5.18, 11.50, 23.00, 46.00, 69.00]  },
+        { id: 3, key: 'star',        name: { zh: '绿色星星糖' }, weight: 14, color: '#43d838', pays: [0.46, 0.58, 0.86, 1.15, 1.44, 2.30, 3.45, 5.75, 11.50, 23.00, 46.00]  },
+        { id: 4, key: 'bear_red',    name: { zh: '红色小熊糖' }, weight: 16, color: '#f42c38', pays: [0.35, 0.46, 0.58, 0.86, 1.15, 1.73, 2.88, 4.03, 9.20, 17.25, 34.50]  },
+        { id: 5, key: 'bear_purple', name: { zh: '紫色小熊糖' }, weight: 18, color: '#9c3cff', pays: [0.29, 0.35, 0.46, 0.58, 0.86, 1.44, 2.30, 3.45, 6.90, 13.80, 28.75]  },
+        { id: 6, key: 'bear_orange', name: { zh: '橙色小熊糖' }, weight: 20, color: '#ff9e1b', pays: [0.23, 0.29, 0.35, 0.46, 0.58, 1.15, 1.73, 2.88, 5.75, 11.50, 23.00]  },
         // 普通盘面免费游戏触发权重：0.59039 / 3 个 Scatter 起触发
         { id: 7, key: 'scatter',     name: { zh: 'FREE GAME 火箭' }, weight: 0.59039, color: '#ffd54f', pays: [] }
       ];
