@@ -304,6 +304,28 @@
       100% { opacity: 1; transform: translateY(0) scale(1); filter: none; }
     }
 
+    .anticipation-cell {
+      animation: anticipationReel 1.05s ease-in-out infinite;
+      border-color: rgba(255, 244, 194, .98);
+      box-shadow: 0 0 16px rgba(255, 226, 118, .72), inset 0 0 16px rgba(255, 255, 255, .7);
+    }
+    .anticipation-cell::after {
+      content: "";
+      position: absolute;
+      inset: -35% 16%;
+      background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.88) 49%, transparent 60%);
+      transform: translateX(-125%) skewX(-16deg);
+      animation: anticipationSweep .72s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes anticipationReel {
+      0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+      50% { transform: translateY(2px) scale(1.035); filter: brightness(1.2); }
+    }
+    @keyframes anticipationSweep {
+      to { transform: translateX(125%) skewX(-16deg); }
+    }
+
     .banner {
       position: absolute;
       inset: 0;
@@ -585,6 +607,67 @@
       });
     }
 
+    function playAnticipationSfx() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Rising tonal bed: the pitch climbs immediately as the bonus tease starts.
+      const rise = ctx.createOscillator();
+      const riseGain = ctx.createGain();
+      rise.type = 'sawtooth';
+      rise.frequency.setValueAtTime(180, now);
+      rise.frequency.exponentialRampToValueAtTime(980, now + 1.35);
+      riseGain.gain.setValueAtTime(0.001, now);
+      riseGain.gain.exponentialRampToValueAtTime(0.12, now + 0.12);
+      riseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+      rise.connect(riseGain); riseGain.connect(ctx.destination);
+      rise.start(now); rise.stop(now + 1.55);
+
+      // Two-beat heartbeat with a short low-frequency thump.
+      [0, 0.42, 0.84].forEach((delay, index) => {
+        const beat = ctx.createOscillator();
+        const beatGain = ctx.createGain();
+        beat.type = 'sine';
+        beat.frequency.setValueAtTime(index % 2 ? 78 : 58, now + delay);
+        beatGain.gain.setValueAtTime(0.001, now + delay);
+        beatGain.gain.exponentialRampToValueAtTime(0.28, now + delay + 0.025);
+        beatGain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.18);
+        beat.connect(beatGain); beatGain.connect(ctx.destination);
+        beat.start(now + delay); beat.stop(now + delay + 0.2);
+      });
+
+      // Filtered noise gives the top end a brief electric crackle.
+      const size = Math.floor(ctx.sampleRate * 0.7);
+      const buffer = ctx.createBuffer(1, size, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.2));
+      const noise = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const noiseGain = ctx.createGain();
+      noise.buffer = buffer;
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2100, now);
+      filter.Q.setValueAtTime(5, now);
+      noiseGain.gain.setValueAtTime(0.18, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+      noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(ctx.destination);
+      noise.start(now);
+    }
+
+    function triggerAnticipation() {
+      playAnticipationSfx();
+      if (navigator.vibrate) navigator.vibrate([45, 65, 35, 115, 45]);
+      const cells = document.querySelectorAll('.cell');
+      cells.forEach((cell, idx) => {
+        const reel = idx % COLS;
+        if (reel >= 2 && reel <= 4) cell.classList.add('anticipation-cell');
+      });
+      setTimeout(() => {
+        cells.forEach(cell => cell.classList.remove('anticipation-cell'));
+      }, 1500);
+    }
+
     const canvas = document.getElementById('fxCanvas');
     const ctxFx = canvas.getContext('2d');
     let coins = [];
@@ -752,7 +835,8 @@
         div.className = 'cell';
         if (stagger) {
           div.classList.add('drop-in');
-          div.style.animationDelay = `${idx * 34}ms`;
+          const row = Math.floor(idx / COLS);
+          div.style.animationDelay = `${row * 150}ms`;
         }
         if (item.kind === 'mult') {
           const img = document.createElement('img');
@@ -845,6 +929,8 @@
 
       board = Array.from({ length: TOTAL }, () => randomCell());
       renderBoard();
+      const initialScatterCount = board.filter(c => c.kind === 'sym' && c.key === 'scatter').length;
+      if (initialScatterCount === 2) triggerAnticipation();
       await sleep(280);
 
       let spinBaseWin = 0;
