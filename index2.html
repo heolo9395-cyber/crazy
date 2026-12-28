@@ -302,7 +302,7 @@
       z-index: 2;
     }
     .explode { transform: scale(0.1); opacity: 0; }
-    .drop-in { animation: tileDrop .42s cubic-bezier(.2,.86,.28,1.18) both; }
+    .drop-in { animation: tileDrop .62s cubic-bezier(.18,.82,.28,1.16) both; }
     @keyframes tileDrop {
       0% { opacity: 0; transform: translateY(-30px) scale(.72); filter: blur(4px) drop-shadow(0 0 0 transparent); }
       68% { opacity: 1; transform: translateY(4px) scale(1.04); }
@@ -842,7 +842,7 @@
         if (stagger) {
           div.classList.add('drop-in');
           const row = Math.floor(idx / COLS);
-          div.style.animationDelay = `${row * 150}ms`;
+          div.style.animationDelay = `${row * 250}ms`;
         }
         if (item.kind === 'mult') {
           const img = document.createElement('img');
@@ -938,7 +938,7 @@
       const initialScatterCount = board.filter(c => c.kind === 'sym' && c.key === 'scatter').length;
       if (initialScatterCount === 2) triggerAnticipation();
       // Wait for the fifth row to land before evaluating the win state.
-      await sleep(1050);
+      await sleep(1750);
 
       let spinBaseWin = 0;
       let combo = 0;
