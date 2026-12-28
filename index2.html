@@ -333,33 +333,60 @@
 
     .banner {
       position: absolute;
-      inset: 0;
+      inset: 16% 8%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
-      transform: scale(0.8);
+      transform: translateY(12px) scale(.9);
       transition: all 0.25s ease;
-      background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(255,249,224,.91));
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,.98), transparent 48%),
+        linear-gradient(145deg, rgba(255,255,255,.98), rgba(255,248,220,.94));
       border: 1px solid rgba(255,255,255,.98);
-      box-shadow: inset 0 1px rgba(255,255,255,.95), 0 0 28px rgba(255,255,255,.34);
-      backdrop-filter: blur(4px);
-      border-radius: 14px;
+      box-shadow:
+        inset 0 1px rgba(255,255,255,.98),
+        inset 0 -16px 28px rgba(189,132,37,.14),
+        0 12px 34px rgba(0,0,0,.45),
+        0 0 32px rgba(255,238,154,.72);
+      backdrop-filter: blur(7px);
+      border-radius: 24px;
       z-index: 15;
     }
-    .banner.show { opacity: 1; transform: scale(1); }
+    .banner::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(205,157,55,.42);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+    .banner::after {
+      content: "✦";
+      position: absolute;
+      top: 12px;
+      right: 18px;
+      color: #d5a632;
+      font-size: 18px;
+      filter: drop-shadow(0 0 6px rgba(255,211,87,.9));
+    }
+    .banner.show { opacity: 1; transform: translateY(0) scale(1); }
     .banner-text {
-      font-size: 32px;
+      position: relative;
+      z-index: 1;
+      font-size: 30px;
       font-weight: 900;
       text-align: center;
       background: linear-gradient(180deg, #fff9d6, #d4af37, #8c6b1c);
       -webkit-background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 4px 16px rgba(212,175,55,0.9));
+      filter: drop-shadow(0 2px 6px rgba(126,77,12,.44));
     }
     .banner-sub {
+      position: relative;
+      z-index: 1;
       font-size: 18px;
       font-weight: 800;
       color: #3b2a0d;
@@ -902,11 +929,12 @@
     }
 
     function showBanner(text, sub = '', ms = 1400) {
+      if (window.bannerTimer) clearTimeout(window.bannerTimer);
       const b = document.getElementById('banner');
       document.getElementById('bannerText').textContent = text;
       document.getElementById('bannerSub').textContent = sub;
       b.classList.add('show');
-      setTimeout(() => b.classList.remove('show'), ms);
+      window.bannerTimer = setTimeout(() => b.classList.remove('show'), ms);
     }
 
     async function spin() {
@@ -1019,6 +1047,143 @@
       balance += finalWin;
       updateHUD(finalWin);
 
+      isSpinning = false;
+      document.getElementById('spinBtn').disabled = false;
+
+      if (autoSpin || freeSpins > 0) {
+        setTimeout(() => { if (!isSpinning && (autoSpin || freeSpins > 0)) spin(); }, 750);
+      }
+    }
+
+    // Production cascade flow: settle -> match -> remove -> gravity -> refill.
+    // This declaration intentionally supersedes the legacy demo spin above.
+    function findWinningCells() {
+      const groups = {};
+      board.forEach((cell, idx) => {
+        if (cell.kind === 'sym' && cell.key !== 'scatter') (groups[cell.key] ||= []).push(idx);
+      });
+      return Object.entries(groups)
+        .filter(([, cells]) => cells.length >= 8)
+        .map(([key, cells]) => ({ key, cells }));
+    }
+
+    function collapseBoard(removed) {
+      const removedSet = new Set(removed);
+      for (let col = 0; col < COLS; col++) {
+        const survivors = [];
+        for (let row = ROWS - 1; row >= 0; row--) {
+          const idx = row * COLS + col;
+          if (!removedSet.has(idx)) survivors.push(board[idx]);
+        }
+        let writeRow = ROWS - 1;
+        survivors.forEach(cell => { board[writeRow-- * COLS + col] = cell; });
+        while (writeRow >= 0) board[writeRow-- * COLS + col] = randomCell();
+      }
+    }
+
+    async function resolveProductionCascades(bet) {
+      let baseWin = 0;
+      let combo = 0;
+      const maxCascades = 12;
+
+      while (combo < maxCascades) {
+        const wins = findWinningCells();
+        if (!wins.length) break;
+
+        combo++;
+        const removed = [...new Set(wins.flatMap(win => win.cells))];
+        const payout = wins.reduce((sum, win) => {
+          const pay = SYMBOLS[win.key].pay;
+          const rate = win.cells.length >= 12 ? pay[12] : (win.cells.length >= 10 ? pay[10] : pay[8]);
+          return sum + bet * rate;
+        }, 0);
+        baseWin += payout;
+
+        const cells = document.querySelectorAll('.cell');
+        removed.forEach(idx => cells[idx]?.classList.add('win-highlight'));
+        playCascadeSfx(combo);
+        spawnSparkBurst(Math.min(34, removed.length * 2));
+        document.getElementById('logBar').textContent = `連消 x${combo}！+$${payout.toFixed(2)}`;
+        await sleep(520);
+
+        removed.forEach(idx => cells[idx]?.classList.add('explode'));
+        await sleep(220);
+        collapseBoard(removed);
+        renderBoard({ stagger: true });
+        await sleep(1750);
+      }
+
+      return { baseWin, combo };
+    }
+
+    async function spin() {
+      if (isSpinning) return;
+      const bet = BETS[betIdx];
+
+      if (freeSpins > 0) {
+        freeSpins--;
+      } else {
+        if (balance < bet) {
+          autoSpin = false;
+          document.getElementById('autoBtn').classList.remove('active');
+          document.getElementById('autoBtn').textContent = 'AUTO';
+          document.getElementById('logBar').textContent = '餘額不足！';
+          return;
+        }
+        balance -= bet;
+        accumulatedMult = 0;
+      }
+
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+      playSpinSfx();
+      document.getElementById('logBar').textContent = '落盤中...';
+      updateHUD(0);
+
+      board = Array.from({ length: TOTAL }, () => randomCell());
+      renderBoard({ stagger: true });
+      const scatterCount = board.filter(cell => cell.kind === 'sym' && cell.key === 'scatter').length;
+      if (scatterCount === 2) triggerAnticipation();
+      await sleep(1750);
+
+      const result = await resolveProductionCascades(bet);
+      let multiplier = 0;
+      board.forEach(cell => { if (cell.kind === 'mult') multiplier += cell.value; });
+
+      let finalWin = result.baseWin;
+      let endBanner = null;
+      if (result.baseWin > 0 && multiplier > 0) {
+        playLightningSfx();
+        triggerShake();
+        spawnSparkBurst(45);
+        accumulatedMult = freeSpins > 0 ? accumulatedMult + multiplier : multiplier;
+        finalWin = result.baseWin * accumulatedMult;
+        endBanner = { text: `雷擊倍數 ${accumulatedMult}x!`, sub: `+$${finalWin.toFixed(2)}` };
+      }
+
+      if (finalWin >= bet * 10) {
+        playBigWinSfx();
+        spawnCoinRain(90);
+        triggerShake();
+        endBanner = { text: 'BIG WIN!', sub: `+$${finalWin.toFixed(2)}` };
+      } else if (finalWin > 0) {
+        spawnCoinRain(25);
+      } else {
+        document.getElementById('logBar').textContent = '再接再厲！';
+      }
+
+      const finalScatterCount = board.filter(cell => cell.kind === 'sym' && cell.key === 'scatter').length;
+      if (finalScatterCount >= 4) {
+        freeSpins += 15;
+        playBigWinSfx();
+        spawnCoinRain(110);
+        endBanner = { text: 'FREE GAME +15', sub: `招財貓 ×${finalScatterCount}` };
+        document.getElementById('logBar').textContent = `獲得 ${finalScatterCount} 隻招財貓！進入免費遊戲！`;
+      }
+
+      balance += finalWin;
+      updateHUD(finalWin);
+      if (endBanner) showBanner(endBanner.text, endBanner.sub, 2000);
       isSpinning = false;
       document.getElementById('spinBtn').disabled = false;
 
