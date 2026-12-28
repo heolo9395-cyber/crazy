@@ -207,6 +207,15 @@
       filter: drop-shadow(0 5px 8px rgba(0,0,0,0.82)) saturate(1.08);
     }
 
+    .cell img.mult-icon {
+      animation: multPulse 1.08s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes multPulse {
+      0%, 100% { transform: scale(.94); filter: drop-shadow(0 5px 8px rgba(0,0,0,.82)) saturate(1.08) brightness(1); }
+      50% { transform: scale(1.12); filter: drop-shadow(0 0 10px rgba(255,214,92,.95)) saturate(1.22) brightness(1.16); }
+    }
+
     /* Faceted jewel icon: polished cut stone instead of the old rotated square. */
     .gem {
       position: relative;
@@ -747,6 +756,7 @@
         }
         if (item.kind === 'mult') {
           const img = document.createElement('img');
+          img.className = 'mult-icon';
           img.src = item.src;
           img.onerror = () => { div.innerHTML = `<div class="fallback-mult">${item.value}x</div>`; };
           div.appendChild(img);
