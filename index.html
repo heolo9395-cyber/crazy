@@ -1887,7 +1887,8 @@
         const sym = SYMBOLS[symId];
         if (!sym || !sym.pays || sym.pays.length === 0 || count < 5) return 0;
         const idx = Math.min(count - 5, sym.pays.length - 1);
-        return Number((bet * sym.pays[idx]).toFixed(2));
+        // 普通糖果组合赔付在原始赔率基础上累计提高约 32%。
+        return Number((bet * sym.pays[idx] * 1.32).toFixed(2));
       }
 
       function countScatters() {
@@ -2313,7 +2314,7 @@
             ladder.className = 'pay-ladder';
             for (let i = sym.pays.length - 1; i >= 0; i--) {
               const cnt = i === sym.pays.length - 1 ? '15+' : String(i + 5);
-              const val = fmtPayVal(sym.pays[i] * bet);
+              const val = fmtPayVal(sym.pays[i] * bet * 1.32);
               const line = document.createElement('div');
               line.className = 'pay-ladder-line' + (i === sym.pays.length - 1 ? ' top' : '');
               line.innerHTML = `<span class="cnt">${cnt}</span><span class="val">${val}</span>`;
