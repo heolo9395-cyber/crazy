@@ -1139,6 +1139,11 @@
           const base = 240 + col * 32;
           this.tone(base, 0.06, 'sine', 0.05, 0, base * 0.72);
         }
+        playRowDrop(row) {
+          const base = 210 + (GRID_SIZE - 1 - row) * 24;
+          this.tone(base, 0.09, 'sine', 0.065, 0, base * 0.72);
+          this.tone(base * 1.5, 0.12, 'triangle', 0.045, 0.025, base * 1.12);
+        }
         playPop(tumbleIdx) {
           const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
           const root = scale[Math.min(tumbleIdx, scale.length - 1)];
@@ -1279,11 +1284,12 @@
         return 6;
       }
 
-      function createCell(id, startOffset = 0) {
+      function createCell(id, startOffset = 0, dropDelay = 0) {
         return {
           id,
           yOffset: startOffset,
           vy: 0,
+          dropDelay,
           scale: 1,
           alpha: 1,
           bounce: 0
@@ -1804,17 +1810,21 @@
             const cell = state.grid[r][c];
             if (!cell) continue;
 
-            if (cell.yOffset < 0) {
-              cell.vy += 2400 * speedMult * dt;
-              cell.yOffset += cell.vy * dt;
-              if (cell.yOffset >= 0) {
-                cell.yOffset = 0;
-                cell.vy = 0;
-                cell.bounce = 1;
+            if (cell.dropDelay > 0) {
+              cell.dropDelay = Math.max(0, cell.dropDelay - dt * 1000);
+            } else {
+              if (cell.yOffset < 0) {
+                cell.vy += 2400 * speedMult * dt;
+                cell.yOffset += cell.vy * dt;
+                if (cell.yOffset >= 0) {
+                  cell.yOffset = 0;
+                  cell.vy = 0;
+                  cell.bounce = 1;
+                }
               }
-            }
-            if (cell.bounce > 0) {
-              cell.bounce = Math.max(0, cell.bounce - dt * 6.5 * speedMult);
+              if (cell.bounce > 0) {
+                cell.bounce = Math.max(0, cell.bounce - dt * 6.5 * speedMult);
+              }
             }
 
             if (cell.id === SCATTER_ID) {
@@ -1882,7 +1892,7 @@
       async function waitForBoardSettled(maxMs = 3200) {
         const started = performance.now();
         while (performance.now() - started < maxMs) {
-          const settling = state.grid.some((row) => row.some((cell) => cell && (cell.yOffset < -0.5 || cell.bounce > 0)));
+          const settling = state.grid.some((row) => row.some((cell) => cell && (cell.dropDelay > 0 || cell.yOffset < -0.5 || cell.bounce > 0)));
           if (!settling) return;
           await new Promise((resolve) => setTimeout(resolve, 16));
         }
@@ -2026,8 +2036,9 @@
         for (let r = 0; r < GRID_SIZE; r++) {
           for (let c = 0; c < GRID_SIZE; c++) {
             const id = randomSymbolId(forceScatters === 0, scatterWeight);
-            const dropDist = -(boardPx + (GRID_SIZE - r) * cellPx * 0.55 + c * cellPx * 0.35);
-            state.grid[r][c] = createCell(id, dropDist);
+            const rowDelay = (GRID_SIZE - 1 - r) * 55;
+            const dropDist = -(boardPx + (GRID_SIZE - r) * cellPx * 0.55);
+            state.grid[r][c] = createCell(id, dropDist, rowDelay);
           }
         }
 
@@ -2046,10 +2057,10 @@
           }
         }
 
-        // Play crisp column landing sound cues (normal unhurried cadence in Free Game)
-        const dropCueStep = state.speedMode === 2 ? 16 : 36;
-        for (let c = 0; c < GRID_SIZE; c++) {
-          setTimeout(() => audio.playDrop(c), c * dropCueStep);
+        // Play row-by-row landing cues to match the staged drop animation.
+        const dropCueStep = state.speedMode === 2 ? 34 : 58;
+        for (let r = GRID_SIZE - 1; r >= 0; r--) {
+          setTimeout(() => audio.playRowDrop(r), (GRID_SIZE - 1 - r) * dropCueStep);
         }
         await waitForBoardSettled();
 
@@ -2120,6 +2131,7 @@
                   const moved = state.grid[r][c];
                   moved.yOffset = -(writeRow - r) * cellPx;
                   moved.vy = 0;
+                  moved.dropDelay = (GRID_SIZE - 1 - writeRow) * 45;
                   state.grid[writeRow][c] = moved;
                   state.grid[r][c] = null;
                 }
@@ -2129,7 +2141,8 @@
             let newIndex = 0;
             for (let r = writeRow; r >= 0; r--) {
               newIndex++;
-              const cell = createCell(randomSymbolId(true, scatterWeight), -(writeRow + 1 + newIndex * 0.4) * cellPx);
+              const rowDelay = (GRID_SIZE - 1 - r) * 45;
+              const cell = createCell(randomSymbolId(true, scatterWeight), -(writeRow + 1 + newIndex * 0.4) * cellPx, rowDelay);
               state.grid[r][c] = cell;
             }
           }
