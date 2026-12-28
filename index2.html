@@ -236,6 +236,17 @@
       opacity: .78;
     }
 
+    .egypt-icon {
+      width: 84%;
+      height: 84%;
+      overflow: visible;
+      filter: drop-shadow(0 4px 7px rgba(0,0,0,.82)) drop-shadow(0 0 8px var(--icon-glow));
+    }
+    .egypt-icon .metal { fill: #e7bd55; stroke: #fff1ad; stroke-width: 2.2; }
+    .egypt-icon .dark-metal { fill: #6f4217; stroke: #f7d978; stroke-width: 2; }
+    .egypt-icon .shine { fill: rgba(255,255,255,.75); }
+    .egypt-icon .gem-fill { fill: var(--icon-color); stroke: #fff6c9; stroke-width: 2; }
+
     .fallback-icon {
       display: flex;
       align-items: center;
@@ -692,6 +703,14 @@
       return items[items.length - 1];
     }
 
+    const EGYPT_ICONS = {
+      gem_red: `<svg class="egypt-icon" style="--icon-color:#ff3b5c;--icon-glow:rgba(255,59,92,.8)" viewBox="0 0 100 100" aria-label="Horus eye"><path class="metal" d="M8 50 Q28 26 50 38 Q72 26 92 50 Q72 74 50 62 Q28 74 8 50Z"/><path class="dark-metal" d="M18 55 Q43 70 76 54 Q64 78 42 76 Q24 72 18 55Z"/><ellipse class="gem-fill" cx="50" cy="50" rx="16" ry="20"/><circle class="shine" cx="45" cy="43" r="4"/><path d="M18 34 Q48 11 82 33" fill="none" stroke="#fff1ad" stroke-width="3" stroke-linecap="round"/><path d="M31 73 L19 88 M69 73 L81 88" stroke="#e7bd55" stroke-width="4" stroke-linecap="round"/></svg>`,
+      gem_grn: `<svg class="egypt-icon" style="--icon-color:#10b981;--icon-glow:rgba(16,185,129,.78)" viewBox="0 0 100 100" aria-label="Lotus flower"><path class="dark-metal" d="M50 88 Q38 68 42 51 Q50 59 50 70 Q50 59 58 51 Q62 68 50 88Z"/><path class="metal" d="M50 72 Q30 64 27 43 Q43 45 50 60 Q47 35 50 18 Q57 36 50 60 Q58 45 74 43 Q70 64 50 72Z"/><path class="gem-fill" d="M50 66 Q36 58 36 46 Q47 49 50 57 Q53 49 64 46 Q64 58 50 66Z"/><path class="shine" d="M48 23 L50 54 L53 31Z"/></svg>`,
+      gem_blu: `<svg class="egypt-icon" style="--icon-color:#3b82f6;--icon-glow:rgba(59,130,246,.82)" viewBox="0 0 100 100" aria-label="Scarab amulet"><ellipse class="metal" cx="50" cy="53" rx="22" ry="29"/><path class="dark-metal" d="M29 46 Q12 34 8 51 Q17 60 30 62Z M71 46 Q88 34 92 51 Q83 60 70 62Z"/><path class="dark-metal" d="M43 26 Q50 16 57 26 L54 37 L46 37Z"/><path class="gem-fill" d="M50 34 L59 48 L56 74 L50 83 L44 74 L41 48Z"/><path d="M50 37V79 M38 51H62 M36 62H64" stroke="#fff1ad" stroke-width="2" opacity=".75"/><circle class="shine" cx="47" cy="43" r="3"/></svg>`,
+      gem_pur: `<svg class="egypt-icon" style="--icon-color:#a855f7;--icon-glow:rgba(168,85,247,.82)" viewBox="0 0 100 100" aria-label="Ankh amulet"><circle class="metal" cx="50" cy="24" r="16"/><circle class="gem-fill" cx="50" cy="24" r="8"/><path class="metal" d="M43 37 H57 V53 H73 V65 H57 V87 H43 V65 H27 V53 H43Z"/><path class="shine" d="M47 12 Q52 14 53 19 Q47 17 47 12Z"/><path d="M34 59 H66 M50 42 V80" stroke="#704016" stroke-width="2" opacity=".75"/></svg>`,
+      gem_ylw: `<svg class="egypt-icon" style="--icon-color:#f59e0b;--icon-glow:rgba(245,158,11,.84)" viewBox="0 0 100 100" aria-label="Sun scarab emblem"><g class="metal"><circle cx="50" cy="50" r="22"/><path d="M50 5V20 M50 80V95 M5 50H20 M80 50H95 M18 18L29 29 M71 71L82 82 M82 18L71 29 M29 71L18 82" fill="none" stroke="#fff1ad" stroke-width="6" stroke-linecap="round"/></g><circle class="gem-fill" cx="50" cy="50" r="14"/><path class="shine" d="M44 42 Q49 36 54 42 Q50 45 44 42Z"/><circle cx="50" cy="50" r="5" fill="#fff1ad"/></svg>`
+    };
+
     function randomCell() {
       const multChance = freeSpins > 0 ? 0.09 : 0.04;
       if (Math.random() < multChance) {
@@ -716,14 +735,7 @@
         } else {
           const sym = SYMBOLS[item.key];
           if (sym.type === 'gem') {
-            const colorMap = {
-              '#ff3b5c': ['#ffd5df', '#8d1231', 'rgba(255,59,92,.8)'],
-              '#10b981': ['#d7fff1', '#056047', 'rgba(16,185,129,.78)'],
-              '#3b82f6': ['#d9ebff', '#123d9a', 'rgba(59,130,246,.82)'],
-              '#a855f7': ['#f0d9ff', '#4a167f', 'rgba(168,85,247,.82)'],
-              '#f59e0b': ['#fff3ba', '#9a4d00', 'rgba(245,158,11,.82)']
-            }[sym.color] || ['#fff', '#111', sym.color];
-            div.innerHTML = `<div class="gem" style="--gem-color:${sym.color};--gem-light:${colorMap[0]};--gem-deep:${colorMap[1]};--gem-glow:${colorMap[2]};"></div>`;
+            div.innerHTML = EGYPT_ICONS[item.key] || `<div class="gem" style="--gem-color:${sym.color};--gem-glow:${sym.color};"></div>`;
           } else {
             const img = document.createElement('img');
             img.src = sym.src;
