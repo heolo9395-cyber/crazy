@@ -1327,6 +1327,37 @@
         cellPx = size / GRID_SIZE;
       }
 
+      function applyFrostedIconFinish(c, r, id) {
+        c.save();
+        c.globalCompositeOperation = 'screen';
+        const frost = c.createRadialGradient(-r * 0.38, -r * 0.42, r * 0.04, 0, 0, r * 1.18);
+        frost.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+        frost.addColorStop(0.34, 'rgba(255, 255, 255, 0.17)');
+        frost.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        c.fillStyle = frost;
+        c.beginPath();
+        c.ellipse(0, 0, r * 0.92, r * 0.92, 0, 0, Math.PI * 2);
+        c.fill();
+
+        c.globalCompositeOperation = 'source-over';
+        c.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        c.lineWidth = Math.max(1, r * 0.045);
+        c.beginPath();
+        c.arc(0, 0, r * 0.88, Math.PI * 1.08, Math.PI * 1.72);
+        c.stroke();
+
+        // 轻微雾面颗粒，保持每个图标稳定而不闪烁
+        const specks = [[-0.42, 0.22], [0.28, -0.12], [0.18, 0.42], [-0.08, -0.48]];
+        c.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        specks.forEach(([sx, sy], index) => {
+          const dot = r * (0.025 + ((id + index) % 2) * 0.012);
+          c.beginPath();
+          c.arc(sx * r, sy * r, dot, 0, Math.PI * 2);
+          c.fill();
+        });
+        c.restore();
+      }
+
       function drawCandySymbol(c, id, cx, cy, size, clock = 0) {
         const r = size * 0.41;
         c.save();
@@ -1351,6 +1382,7 @@
           c.shadowOffsetY = size * 0.06;
           const drawSize = id === SCATTER_ID ? size * 1.35 : size * 0.90;
           c.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+          applyFrostedIconFinish(c, r, id);
           c.restore();
           return;
         }
@@ -1586,6 +1618,7 @@
           c.fillText('SCATTER', 0, r * 0.61);
         }
 
+        applyFrostedIconFinish(c, r, id);
         c.restore();
       }
 
