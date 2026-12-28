@@ -288,6 +288,12 @@
       z-index: 2;
     }
     .explode { transform: scale(0.1); opacity: 0; }
+    .drop-in { animation: tileDrop .42s cubic-bezier(.2,.86,.28,1.18) both; }
+    @keyframes tileDrop {
+      0% { opacity: 0; transform: translateY(-30px) scale(.72); filter: blur(4px) drop-shadow(0 0 0 transparent); }
+      68% { opacity: 1; transform: translateY(4px) scale(1.04); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: none; }
+    }
 
     .banner {
       position: absolute;
@@ -728,12 +734,17 @@
       return { kind: 'sym', key: weightedPick(keys).key };
     }
 
-    function renderBoard() {
+    function renderBoard(options = {}) {
+      const stagger = options.stagger === true;
       const grid = document.getElementById('grid');
       grid.innerHTML = '';
-      board.forEach(item => {
+      board.forEach((item, idx) => {
         const div = document.createElement('div');
         div.className = 'cell';
+        if (stagger) {
+          div.classList.add('drop-in');
+          div.style.animationDelay = `${idx * 34}ms`;
+        }
         if (item.kind === 'mult') {
           const img = document.createElement('img');
           img.src = item.src;
@@ -864,7 +875,7 @@
         document.getElementById('logBar').textContent = `連消 x${combo}！+$${cascadeWin.toFixed(2)}`;
 
         toRemove.forEach(i => { board[i] = randomCell(); });
-        renderBoard();
+        renderBoard({ stagger: true });
         await sleep(240);
       }
 
