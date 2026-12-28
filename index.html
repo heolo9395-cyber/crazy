@@ -1037,8 +1037,8 @@
         { id: 4, key: 'bear_red',    name: { zh: '红色小熊糖' }, weight: 16, color: '#f42c38', pays: [0.3,  0.4,  0.5,  0.75, 1,    1.5,  2.5,  3.5,  8,   15, 30]  },
         { id: 5, key: 'bear_purple', name: { zh: '紫色小熊糖' }, weight: 18, color: '#9c3cff', pays: [0.25, 0.3,  0.4,  0.5,  0.75, 1.25, 2,    3,    6,   12, 25]  },
         { id: 6, key: 'bear_orange', name: { zh: '橙色小熊糖' }, weight: 20, color: '#ff9e1b', pays: [0.2,  0.25, 0.3,  0.4,  0.5,  1,    1.5,  2.5,  5,   10, 20]  },
-        // 普通盘面免费游戏触发权重：1.5 / 总权重约 99.5，3 个 Scatter 起触发
-        { id: 7, key: 'scatter',     name: { zh: 'FREE GAME 火箭' }, weight: 1.5, color: '#ffd54f', pays: [] }
+        // 普通盘面免费游戏触发权重：0.59039 / 3 个 Scatter 起触发
+        { id: 7, key: 'scatter',     name: { zh: 'FREE GAME 火箭' }, weight: 0.59039, color: '#ffd54f', pays: [] }
       ];
 
       // 3D High-Gloss Sprite Assets (Preloaded)
@@ -1654,7 +1654,7 @@
           ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
           ctx.fillText('倍数', centerX, y + cellPx * 0.19);
 
-          ctx.font = `900 ${Math.max(13, fontSize)}px sans-serif`;
+          ctx.font = `700 ${Math.max(13, fontSize)}px Georgia, 'Times New Roman', serif`;
           ctx.shadowColor = 'rgba(255, 244, 176, 0.9)';
           ctx.shadowBlur = Math.max(5, cellPx * 0.10);
           ctx.lineWidth = Math.max(4, cellPx * 0.075);
@@ -1982,7 +1982,7 @@
         }
 
         // Play crisp column landing sound cues (normal unhurried cadence in Free Game)
-        const dropCueStep = state.inFreeSpinRound ? 42 : (state.speedMode === 2 ? 16 : 36);
+        const dropCueStep = state.speedMode === 2 ? 16 : 36;
         for (let c = 0; c < GRID_SIZE; c++) {
           setTimeout(() => audio.playDrop(c), c * dropCueStep);
         }
@@ -2136,7 +2136,7 @@
         if (state.freeSpinsLeft > 0) {
           setTimeout(() => {
             if (!state.isSpinning && state.freeSpinsLeft > 0) executeSpin(0);
-          }, 950);
+          }, 1500);
         } else if (state.autoSpinsLeft > 0) {
           state.autoSpinsLeft--;
           updateUI();
